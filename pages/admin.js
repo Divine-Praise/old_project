@@ -1,0 +1,5 @@
+'use client'
+import {useEffect,useState} from 'react'
+import {io} from 'socket.io-client'
+const socket = io(process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000')
+export default function AdminPage(){ const [notes,setNotes]=useState([]); useEffect(()=>{ fetch(process.env.NEXT_PUBLIC_API_URL + '/admin/notifications').then(r=>r.json()).then(d=>setNotes(d||[])); socket.on('new-notification', n=> setNotes(prev=>[n,...prev])); return ()=> socket.off('new-notification') },[]); return (<div className='max-w-6xl mx-auto p-6'><h1 className='text-2xl font-bold'>Admin Dashboard</h1><div className='mt-4 grid grid-cols-3 gap-4'><div className='col-span-2'><h2 className='font-semibold'>Recent Notifications</h2><ul>{notes.map(n=>(<li key={n.id} className='bg-white p-3 rounded shadow mb-2'><strong>{n.type}</strong>: {n.message}<div className='text-xs text-gray-500'>{new Date(n.createdAt).toLocaleString()}</div></li>))}</ul></div><div className='p-4 bg-white rounded shadow'><h3 className='font-semibold'>Quick Actions</h3><p className='text-sm text-gray-600'>Use API or admin endpoints to manage users and requests.</p></div></div></div>) }
